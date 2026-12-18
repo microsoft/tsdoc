@@ -1,6 +1,10 @@
 // Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license.
 // See LICENSE in the project root for license information.
 
+jest.mock('@typescript-eslint/utils', () => {
+  throw new Error('The plugin must work without @typescript-eslint/utils installed');
+});
+
 import { RuleTester } from 'eslint';
 import * as plugin from '../index';
 

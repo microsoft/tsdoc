@@ -42,9 +42,6 @@ importers:
       '@microsoft/tsdoc-config':
         specifier: workspace:*
         version: link:../tsdoc-config
-      '@typescript-eslint/utils':
-        specifier: ~8.56.0
-        version: 8.56.0(eslint@9.25.1)(typescript@5.8.3)
     devDependencies:
       '@rushstack/heft':
         specifier: 1.2.7
@@ -55,6 +52,9 @@ importers:
       '@types/estree':
         specifier: 1.0.1
         version: 1.0.1
+      '@typescript-eslint/utils':
+        specifier: ~8.56.0
+        version: 8.56.0(eslint@9.25.1)(typescript@5.8.3)
       eslint:
         specifier: ~9.25.1
         version: 9.25.1
