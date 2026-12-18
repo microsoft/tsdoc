@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license.
 // See LICENSE in the project root for license information.
 
-import { ESLintUtils, type TSESLint } from '@typescript-eslint/utils';
+import type { TSESLint } from '@typescript-eslint/utils';
 import type * as eslint from 'eslint';
 
 import { TSDocParser, TextRange, TSDocConfiguration, type ParserContext } from '@microsoft/tsdoc';
@@ -25,9 +25,7 @@ function getRootDirectoryFromContext(context: TSESLint.RuleContext<string, unkno
   let rootDirectory: string | undefined;
   try {
     // First attempt to get the root directory from the tsconfig baseUrl, then the program current directory
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const program: any = (context.sourceCode?.parserServices ?? ESLintUtils.getParserServices(context))
-      .program;
+    const { program } = context.sourceCode?.parserServices ?? {};
     rootDirectory = program?.getCompilerOptions().baseUrl ?? program?.getCurrentDirectory();
   } catch {
     // Ignore the error if we cannot retrieve a TS program

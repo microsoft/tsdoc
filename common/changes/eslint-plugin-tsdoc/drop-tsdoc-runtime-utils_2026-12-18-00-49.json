@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "Remove the runtime dependency on `@typescript-eslint/utils` so installing the plugin no longer pulls in TypeScript.",
+      "type": "patch",
+      "packageName": "eslint-plugin-tsdoc"
+    }
+  ],
+  "packageName": "eslint-plugin-tsdoc",
+  "email": "74932975+birkskyum@users.noreply.github.com"
+}
