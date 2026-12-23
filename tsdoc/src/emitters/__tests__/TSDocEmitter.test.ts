@@ -4,6 +4,8 @@
 import {
   TSDocParser,
   type ParserContext,
+  DocComment,
+  DocFencedCode,
   DocHtmlStartTag,
   DocHtmlAttribute,
   DocDeclarationReference,
@@ -269,6 +271,23 @@ Object {
 }
 `);
 });
+
+test.each(['let n = 1;', 'let n = 1;\n', 'let n = 1;\nn++;', 'let n = 1;\nn++;\n'])(
+  'Round-trip a programmatically constructed fenced code block: %j',
+  (code) => {
+    const parser: TSDocParser = new TSDocParser();
+    const configuration: TSDocConfiguration = parser.configuration;
+    const comment: DocComment = new DocComment({ configuration });
+    comment.summarySection.appendNode(new DocFencedCode({ configuration, language: 'ts', code }));
+
+    const result: ParserContext = parser.parseString(comment.emitAsTsdoc());
+    expect(result.log.messages.map((message) => message.messageId)).toEqual([]);
+    expect(result.docComment.summarySection.nodes[0]).toMatchObject({
+      language: 'ts',
+      code: code.slice(-1) === '\n' ? code : code + '\n'
+    });
+  }
+);
 
 test('03 TSDocEmitter.renderHtmlTag()', () => {
   const configuration: TSDocConfiguration = new TSDocConfiguration();

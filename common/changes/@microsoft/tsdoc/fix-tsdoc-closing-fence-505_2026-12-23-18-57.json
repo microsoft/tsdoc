@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "Fix emitAsTsdoc() placing the closing fence on the last line of a code block when the code has no final newline.",
+      "type": "patch",
+      "packageName": "@microsoft/tsdoc"
+    }
+  ],
+  "packageName": "@microsoft/tsdoc",
+  "email": "95149253+mangeshraut712@users.noreply.github.com"
+}
