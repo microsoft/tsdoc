@@ -14,6 +14,18 @@ import {
 } from '../DeclarationReference';
 
 describe('parser', () => {
+  it('requires quotes around whitespace in components', () => {
+    expect(() => DeclarationReference.parse('a.b c.d')).toThrow(SyntaxError);
+    expect(DeclarationReference.parse('a."b c".d').toString()).toBe('a."b c".d');
+    expect(DeclarationReference.isWellFormedComponentString('b c')).toBe(false);
+    expect(DeclarationReference.escapeComponentString('b c')).toBe('"b c"');
+  });
+
+  it('rejects unquoted tabs and line terminators in components', () => {
+    expect(() => DeclarationReference.parse('a.b\tc.d')).toThrow(SyntaxError);
+    expect(() => DeclarationReference.parse('a.b\nc.d')).toThrow(SyntaxError);
+  });
+
   it('parse component text', () => {
     const ref: DeclarationReference = DeclarationReference.parse('abc');
     expect(ref.source).toBeUndefined();
