@@ -185,6 +185,7 @@ export class TSDocEmitter {
         this._writeContent(docFencedCode.language);
         this._writeNewline();
         this._writeContent(docFencedCode.code);
+        this._ensureAtStartOfLine();
         this._writeContent('```');
         this._writeNewline();
         this._writeNewline();
