@@ -80,13 +80,13 @@ export class DeclarationReference {
     return scanner.scan() === Token.String
       ? scanner.scan() === Token.EofToken
       : scanner.token() === Token.Text
-        ? scanner.scan() === Token.EofToken
+        ? !/\s/.test(text) && scanner.scan() === Token.EofToken
         : scanner.token() === Token.EofToken;
   }
 
   /**
-   * Escapes a string for use as a symbol navigation component. If the string contains any of `!.#~:,"{}()@` or starts
-   * with `[`, it is enclosed in quotes.
+   * Escapes a string for use as a symbol navigation component. If the string contains whitespace or any of
+   * `!.#~:,"{}()@` or starts with `[`, it is enclosed in quotes.
    */
   public static escapeComponentString(text: string): string {
     if (text.length === 0) {
@@ -1308,6 +1308,9 @@ class Parser {
       switch (this._scanner.token()) {
         case Token.Text:
           text += this.parseText();
+          if (/\s/.test(text)) {
+            return this.fail('Component containing whitespace must be quoted', text);
+          }
           break;
         default:
           return text;
