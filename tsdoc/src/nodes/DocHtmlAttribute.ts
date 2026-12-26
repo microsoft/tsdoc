@@ -12,7 +12,7 @@ export interface IDocHtmlAttributeParameters extends IDocNodeParameters {
   name: string;
   spacingAfterName?: string;
   spacingAfterEquals?: string;
-  value: string;
+  value?: string;
   spacingAfterValue?: string;
 }
 
@@ -23,10 +23,10 @@ export interface IDocHtmlAttributeParsedParameters extends IDocNodeParsedParamet
   nameExcerpt: TokenSequence;
   spacingAfterNameExcerpt?: TokenSequence;
 
-  equalsExcerpt: TokenSequence;
+  equalsExcerpt?: TokenSequence;
   spacingAfterEqualsExcerpt?: TokenSequence;
 
-  valueExcerpt: TokenSequence;
+  valueExcerpt?: TokenSequence;
   spacingAfterValueExcerpt?: TokenSequence;
 }
 
@@ -77,11 +77,13 @@ export class DocHtmlAttribute extends DocNode {
         });
       }
 
-      this._equalsExcerpt = new DocExcerpt({
-        configuration: this.configuration,
-        excerptKind: ExcerptKind.HtmlAttribute_Equals,
-        content: parameters.equalsExcerpt
-      });
+      if (parameters.equalsExcerpt) {
+        this._equalsExcerpt = new DocExcerpt({
+          configuration: this.configuration,
+          excerptKind: ExcerptKind.HtmlAttribute_Equals,
+          content: parameters.equalsExcerpt
+        });
+      }
       if (parameters.spacingAfterEqualsExcerpt) {
         this._spacingAfterEqualsExcerpt = new DocExcerpt({
           configuration: this.configuration,
@@ -90,11 +92,13 @@ export class DocHtmlAttribute extends DocNode {
         });
       }
 
-      this._valueExcerpt = new DocExcerpt({
-        configuration: this.configuration,
-        excerptKind: ExcerptKind.HtmlAttribute_Value,
-        content: parameters.valueExcerpt
-      });
+      if (parameters.valueExcerpt) {
+        this._valueExcerpt = new DocExcerpt({
+          configuration: this.configuration,
+          excerptKind: ExcerptKind.HtmlAttribute_Value,
+          content: parameters.valueExcerpt
+        });
+      }
       if (parameters.spacingAfterValueExcerpt) {
         this._spacingAfterValueExcerpt = new DocExcerpt({
           configuration: this.configuration,
@@ -158,10 +162,17 @@ export class DocHtmlAttribute extends DocNode {
    * The HTML attribute value.
    */
   public get value(): string {
-    if (this._value === undefined) {
-      this._value = this._valueExcerpt!.content.toString();
+    if (this._value === undefined && this._valueExcerpt) {
+      this._value = this._valueExcerpt.content.toString();
     }
-    return this._value;
+    return this._value ?? '';
+  }
+
+  /**
+   * Whether the attribute has an equals sign and value. Boolean attributes do not.
+   */
+  public get hasValue(): boolean {
+    return this._equalsExcerpt !== undefined || this._valueExcerpt !== undefined || this._value !== undefined;
   }
 
   /**

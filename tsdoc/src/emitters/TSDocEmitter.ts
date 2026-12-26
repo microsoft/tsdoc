@@ -194,10 +194,12 @@ export class TSDocEmitter {
         const docHtmlAttribute: DocHtmlAttribute = docNode as DocHtmlAttribute;
         this._writeContent(docHtmlAttribute.name);
         this._writeContent(docHtmlAttribute.spacingAfterName);
-        this._writeContent('=');
-        this._writeContent(docHtmlAttribute.spacingAfterEquals);
-        this._writeContent(docHtmlAttribute.value);
-        this._writeContent(docHtmlAttribute.spacingAfterValue);
+        if (docHtmlAttribute.hasValue) {
+          this._writeContent('=');
+          this._writeContent(docHtmlAttribute.spacingAfterEquals);
+          this._writeContent(docHtmlAttribute.value);
+          this._writeContent(docHtmlAttribute.spacingAfterValue);
+        }
         break;
 
       case DocNodeKind.HtmlEndTag:
