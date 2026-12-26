@@ -67,6 +67,10 @@ function isFailure<T>(resultOrFailure: ResultOrFailure<T>): resultOrFailure is I
  * The main parser for TSDoc comments.
  */
 export class NodeParser {
+  private static readonly _unnecessaryBackslashMessage: string =
+    'A backslash can only be used to escape a punctuation character. ' +
+    'Use two backslashes for a literal backslash.';
+
   private readonly _parserContext: ParserContext;
   private readonly _configuration: TSDocConfiguration;
   private _currentSection: DocSection;
@@ -687,7 +691,7 @@ export class NodeParser {
         tokenReader,
         marker,
         TSDocMessageId.UnnecessaryBackslash,
-        'A backslash can only be used to escape a punctuation character'
+        NodeParser._unnecessaryBackslashMessage
       );
     }
 
@@ -889,7 +893,7 @@ export class NodeParser {
             const failure: IFailure = this._createFailureForToken(
               tokenReader,
               TSDocMessageId.UnnecessaryBackslash,
-              'A backslash can only be used to escape a punctuation character'
+              NodeParser._unnecessaryBackslashMessage
             );
             return this._backtrackAndCreateErrorRangeForFailure(
               tokenReader,
