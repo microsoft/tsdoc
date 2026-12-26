@@ -1,7 +1,13 @@
 // Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license.
 // See LICENSE in the project root for license information.
 
-import { TSDocConfiguration, TSDocTagDefinition, TSDocTagSyntaxKind } from '@microsoft/tsdoc';
+import {
+  TSDocConfiguration,
+  TSDocMessageId,
+  TSDocParser,
+  TSDocTagDefinition,
+  TSDocTagSyntaxKind
+} from '@microsoft/tsdoc';
 import * as path from 'node:path';
 
 import { TSDocConfigFile } from '../TSDocConfigFile';
@@ -616,6 +622,26 @@ test('Test noStandardTags for p6', () => {
 
   // noStandardTags=false  because tsdoc.json  overrides tsdoc-base1.json
   expect(configuration.tagDefinitions.length).toBeGreaterThan(0);
+});
+
+test('Custom tags only restrict standard tags when supportForTags is configured', () => {
+  const config = {
+    $schema: TSDocConfigFile.CURRENT_SCHEMA_URL,
+    noStandardTags: false,
+    tagDefinitions: [{ tagName: '@myTag', syntaxKind: 'modifier' }]
+  };
+  const configuration: TSDocConfiguration = new TSDocConfiguration();
+  const comment: string = '/** @remarks Example. @myTag */';
+
+  TSDocConfigFile.loadFromObject(config).configureParser(configuration);
+  expect(new TSDocParser(configuration).parseString(comment).log.messages).toHaveLength(0);
+
+  TSDocConfigFile.loadFromObject({
+    ...config,
+    supportForTags: { '@myTag': true }
+  }).configureParser(configuration);
+  const { log } = new TSDocParser(configuration).parseString(comment);
+  expect(log.messages.map((message) => message.messageId)).toEqual([TSDocMessageId.UnsupportedTag]);
 });
 
 test('Test load p7', () => {
