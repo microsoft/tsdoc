@@ -2,7 +2,27 @@
 // See LICENSE in the project root for license information.
 
 import { TSDocConfiguration } from '../../configuration/TSDocConfiguration';
+import { DocHtmlAttribute } from '../../nodes/DocHtmlAttribute';
+import { TSDocParser } from '../TSDocParser';
 import { TestHelpers } from './TestHelpers';
+
+test('boolean HTML attributes round-trip without an equals sign', () => {
+  const parserContext: ReturnType<TSDocParser['parseString']> = new TSDocParser().parseString(
+    '/**\n * <dialog open>\n * </dialog>\n */'
+  );
+
+  expect(parserContext.log.messages).toHaveLength(0);
+  expect(parserContext.docComment.emitAsTsdoc()).toContain('<dialog open>');
+});
+
+test('reading a boolean attribute does not add an explicit value', () => {
+  const attribute: DocHtmlAttribute = new DocHtmlAttribute({
+    configuration: new TSDocConfiguration(),
+    name: 'open'
+  });
+  expect(attribute.value).toBe('');
+  expect(attribute.hasValue).toBe(false);
+});
 
 test('01 HTML start tags: simple, positive', () => {
   TestHelpers.parseAndMatchNodeParserSnapshot(

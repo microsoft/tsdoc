@@ -63,6 +63,37 @@ function isFailure<T>(resultOrFailure: ResultOrFailure<T>): resultOrFailure is I
   return resultOrFailure !== undefined && Object.hasOwnProperty.call(resultOrFailure, 'failureMessage');
 }
 
+// Preserve missing-equals diagnostics for attributes that require a value.
+const booleanHtmlAttributes: ReadonlySet<string> = new Set([
+  'allowfullscreen',
+  'async',
+  'autofocus',
+  'autoplay',
+  'checked',
+  'controls',
+  'default',
+  'defer',
+  'disabled',
+  'formnovalidate',
+  'inert',
+  'ismap',
+  'itemscope',
+  'loop',
+  'multiple',
+  'muted',
+  'nomodule',
+  'novalidate',
+  'open',
+  'playsinline',
+  'readonly',
+  'required',
+  'reversed',
+  'selected',
+  'shadowrootclonable',
+  'shadowrootdelegatesfocus',
+  'shadowrootserializable'
+]);
+
 /**
  * The main parser for TSDoc comments.
  */
@@ -1927,11 +1958,19 @@ export class NodeParser {
 
     // Read the equals
     if (tokenReader.peekTokenKind() !== TokenKind.Equals) {
-      return this._createFailureForToken(
-        tokenReader,
-        TSDocMessageId.HtmlTagMissingEquals,
-        'Expecting "=" after HTML attribute name'
-      );
+      if (!booleanHtmlAttributes.has(nameExcerpt.toString().toLowerCase())) {
+        return this._createFailureForToken(
+          tokenReader,
+          TSDocMessageId.HtmlTagMissingEquals,
+          'Expecting "=" after HTML attribute name'
+        );
+      }
+      return new DocHtmlAttribute({
+        parsed: true,
+        configuration: this._configuration,
+        nameExcerpt,
+        spacingAfterNameExcerpt
+      });
     }
     tokenReader.readToken();
 
