@@ -278,7 +278,12 @@ export class PlaygroundView extends React.Component<IPlaygroundViewProps, IPlayg
     if (this.state.parserFailureText) {
       errorsText = this.state.parserFailureText;
     } else if (this.state.parserContext) {
-      errorsText = this.state.parserContext.log.messages.map((x) => x.toString()).join('\n');
+      const messages: readonly tsdoc.ParserMessage[] = this.state.parserContext.log.messages;
+      errorsText = messages.map((x) => x.toString()).join('\n');
+      if (messages.some((x) => x.messageId === tsdoc.TSDocMessageId.CommentOpeningDelimiterSyntax)) {
+        errorsText +=
+          '\nPaste the doc comment by itself. The playground does not parse the surrounding code.';
+      }
     }
 
     const boxStyle: React.CSSProperties = {
