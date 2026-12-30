@@ -29,6 +29,15 @@
       }
     },
 
+    "ignoreMessageIds": {
+      "description": "Parser message IDs to suppress, such as tsdoc-param-tag-missing-hyphen. This list replaces any inherited list. Use an empty array to clear the inherited filter.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+
     "supportedHtmlElements": {
       "description": "The HTML element names that are supported in this configuration. Used in conjunction with the \"reportUnsupportedHtmlElements\" setting.",
       "type": "array",

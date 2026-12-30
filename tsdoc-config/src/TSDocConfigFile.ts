@@ -49,6 +49,7 @@ interface IConfigJson {
   noStandardTags?: boolean;
   tagDefinitions?: ITagConfigJson[];
   supportForTags?: { [tagName: string]: boolean };
+  ignoreMessageIds?: string[];
   supportedHtmlElements?: string[];
   reportUnsupportedHtmlElements?: boolean;
 }
@@ -67,6 +68,11 @@ export class TSDocConfigFile {
    * A queryable log that reports warnings and error messages that occurred during parsing.
    */
   public readonly log: ParserMessageLog;
+
+  /**
+   * Parser message IDs to suppress. An empty list clears any filter inherited from a base file.
+   */
+  public ignoreMessageIds?: ReadonlyArray<string>;
 
   private readonly _extendsFiles: TSDocConfigFile[];
   private _filePath: string;
@@ -350,6 +356,7 @@ export class TSDocConfigFile {
     }
 
     this.noStandardTags = configJson.noStandardTags;
+    this.ignoreMessageIds = configJson.ignoreMessageIds?.slice();
 
     for (const jsonTagDefinition of configJson.tagDefinitions || []) {
       let syntaxKind: TSDocTagSyntaxKind;
@@ -607,6 +614,10 @@ export class TSDocConfigFile {
       configFile.addSupportedHtmlElement(htmlElement);
     }
 
+    if (configuration.validation.ignoreMessageIds) {
+      configFile.ignoreMessageIds = Array.from(configuration.validation.ignoreMessageIds);
+    }
+
     configFile.reportUnsupportedHtmlElements = configuration.validation.reportUnsupportedHtmlElements;
 
     return configFile;
@@ -649,6 +660,10 @@ export class TSDocConfigFile {
 
     if (this.supportedHtmlElements) {
       configJson.supportedHtmlElements = [...this.supportedHtmlElements];
+    }
+
+    if (this.ignoreMessageIds) {
+      configJson.ignoreMessageIds = [...this.ignoreMessageIds];
     }
 
     if (this._reportUnsupportedHtmlElements !== undefined) {
@@ -779,6 +794,10 @@ export class TSDocConfigFile {
 
     if (this.supportedHtmlElements) {
       configuration.setSupportedHtmlElements([...this.supportedHtmlElements]);
+    }
+
+    if (this.ignoreMessageIds) {
+      configuration.validation.ignoreMessageIds = new Set(this.ignoreMessageIds);
     }
 
     if (this._reportUnsupportedHtmlElements === false) {

@@ -42,6 +42,7 @@ export class TSDocConfiguration {
     this._tagDefinitions.length = 0;
     this._tagDefinitionsByName.clear();
     this._supportedTagDefinitions.clear();
+    this._validation.ignoreMessageIds = undefined;
     this._validation.ignoreUndefinedTags = false;
     this._validation.reportUnsupportedTags = false;
     this._validation.reportUnsupportedHtmlElements = false;

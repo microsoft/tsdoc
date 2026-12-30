@@ -6,6 +6,11 @@
  */
 export class TSDocValidationConfiguration {
   /**
+   * Message IDs to omit from the parser log. This setting does not change how comments are parsed.
+   */
+  public ignoreMessageIds?: ReadonlySet<string>;
+
+  /**
    * Set `ignoreUndefinedTags` to true to silently ignore unrecognized tags,
    * instead of reporting a warning.
    *

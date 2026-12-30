@@ -54,6 +54,6 @@ export class ParserContext {
 
     this.docComment = new DocComment({ configuration: this.configuration });
 
-    this.log = new ParserMessageLog();
+    this.log = new ParserMessageLog(configuration.validation.ignoreMessageIds);
   }
 }
