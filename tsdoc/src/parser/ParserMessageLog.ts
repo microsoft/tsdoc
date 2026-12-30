@@ -13,9 +13,14 @@ import type { TSDocMessageId } from './TSDocMessageId';
  */
 export class ParserMessageLog {
   private _messages: ParserMessage[] = [];
+  private readonly _ignoreMessageIds: ReadonlySet<string> | undefined;
+
+  public constructor(ignoreMessageIds?: ReadonlySet<string>) {
+    this._ignoreMessageIds = ignoreMessageIds;
+  }
 
   /**
-   * The unfiltered list of all messages.
+   * The messages reported by the parser, excluding ignored IDs.
    */
   public get messages(): ReadonlyArray<ParserMessage> {
     return this._messages;
@@ -25,7 +30,9 @@ export class ParserMessageLog {
    * Append a message to the log.
    */
   public addMessage(parserMessage: ParserMessage): void {
-    this._messages.push(parserMessage);
+    if (!this._ignoreMessageIds?.has(parserMessage.messageId)) {
+      this._messages.push(parserMessage);
+    }
   }
 
   /**

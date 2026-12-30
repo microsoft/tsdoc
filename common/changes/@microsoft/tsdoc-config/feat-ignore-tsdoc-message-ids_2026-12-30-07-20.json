@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "comment": "Read and write `ignoreMessageIds` in `tsdoc.json` to suppress selected parser diagnostics. An explicit list replaces the inherited list.",
+      "type": "minor",
+      "packageName": "@microsoft/tsdoc-config"
+    }
+  ],
+  "packageName": "@microsoft/tsdoc-config"
+}

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "comment": "Use `TSDocConfiguration.validation.ignoreMessageIds` to omit selected diagnostics from the parser log without changing the parsed comment.",
+      "type": "minor",
+      "packageName": "@microsoft/tsdoc"
+    }
+  ],
+  "packageName": "@microsoft/tsdoc"
+}

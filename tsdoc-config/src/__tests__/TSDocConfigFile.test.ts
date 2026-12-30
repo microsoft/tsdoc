@@ -1,7 +1,13 @@
 // Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license.
 // See LICENSE in the project root for license information.
 
-import { TSDocConfiguration, TSDocTagDefinition, TSDocTagSyntaxKind } from '@microsoft/tsdoc';
+import {
+  TSDocConfiguration,
+  TSDocMessageId,
+  TSDocParser,
+  TSDocTagDefinition,
+  TSDocTagSyntaxKind
+} from '@microsoft/tsdoc';
 import * as path from 'node:path';
 
 import { TSDocConfigFile } from '../TSDocConfigFile';
@@ -867,4 +873,45 @@ test('Test loadFromObject() with extends', () => {
   expect(() => {
     TSDocConfigFile.loadFromObject(jsonObject);
   }).toThrowError('The "extends" field cannot be used with TSDocConfigFile.loadFromObject()');
+});
+
+test('ignoreMessageIds only suppresses matching parser messages', () => {
+  const settings = {
+    $schema: TSDocConfigFile.CURRENT_SCHEMA_URL,
+    ignoreMessageIds: [TSDocMessageId.ParamTagMissingHyphen]
+  };
+  const file: TSDocConfigFile = TSDocConfigFile.loadFromObject(settings);
+  expect(file.hasErrors).toBe(false);
+  expect(file.saveToObject()).toStrictEqual(settings);
+
+  const parser: TSDocParser = new TSDocParser();
+  file.configureParser(parser.configuration);
+  const comment: string = ['/**', ' * @param a first number', ' * @unknownTag', ' */'].join('\n');
+  const result = parser.parseString(comment);
+  expect(result.log.messages.map((message) => message.messageId)).toEqual([TSDocMessageId.UndefinedTag]);
+  expect(result.docComment.params.blocks[0].parameterName).toBe('a');
+  expect(TSDocConfigFile.loadFromParser(parser.configuration).saveToObject()).toMatchObject(settings);
+});
+
+test('omit ignoreMessageIds to preserve a filter or use an empty array to reset it', () => {
+  const parser: TSDocParser = new TSDocParser();
+  const $schema: string = TSDocConfigFile.CURRENT_SCHEMA_URL;
+  const base: TSDocConfigFile = TSDocConfigFile.loadFromObject({
+    $schema,
+    ignoreMessageIds: [TSDocMessageId.UndefinedTag]
+  });
+  const omitted: TSDocConfigFile = TSDocConfigFile.loadFromObject({ $schema });
+  const reset: TSDocConfigFile = TSDocConfigFile.loadFromObject({ $schema, ignoreMessageIds: [] });
+  const comment: string = '/** @unknownTag */';
+
+  base.configureParser(parser.configuration);
+  omitted.updateParser(parser.configuration);
+  expect(parser.parseString(comment).log.messages).toHaveLength(0);
+
+  reset.updateParser(parser.configuration);
+  expect(parser.parseString(comment).log.messages).toHaveLength(1);
+
+  base.configureParser(parser.configuration);
+  omitted.configureParser(parser.configuration);
+  expect(parser.parseString(comment).log.messages).toHaveLength(1);
 });

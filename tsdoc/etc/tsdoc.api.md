@@ -1083,6 +1083,7 @@ export class ParserMessage {
 
 // @public
 export class ParserMessageLog {
+    constructor(ignoreMessageIds?: ReadonlySet<string>);
     addMessage(parserMessage: ParserMessage): void;
     addMessageForDocErrorText(docErrorText: DocErrorText): void;
     addMessageForTextRange(messageId: TSDocMessageId, messageText: string, textRange: TextRange): void;
@@ -1384,6 +1385,7 @@ export enum TSDocTagSyntaxKind {
 
 // @public
 export class TSDocValidationConfiguration {
+    ignoreMessageIds?: ReadonlySet<string>;
     ignoreUndefinedTags: boolean;
     reportUnsupportedHtmlElements: boolean;
     reportUnsupportedTags: boolean;
