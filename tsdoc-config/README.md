@@ -39,6 +39,14 @@ Here's a simple example:
 }
 ```
 
+To use `@myTag` alongside the standard tags, the example above is sufficient.  Leave out
+`supportForTags` unless you want to check which tags your application supports.
+
+For example, adding `"supportForTags": { "@myTag": true }` enables warnings for every other
+defined tag, including standard tags such as `@remarks`.  Setting `noStandardTags` to `false`
+keeps the standard tags defined, but does not mark them as supported.  To restrict usage to
+`@myTag` and `@remarks`, list both in `supportForTags` with the value `true`.
+
 If you want to define custom tags in one place and share them across multiple projects, the `extends` field specifies
 a list of paths that will be mixed in with the current file:
 
