@@ -74,6 +74,8 @@ const booleanHtmlAttributes: ReadonlySet<string> = new Set([
   'default',
   'defer',
   'disabled',
+  'disablepictureinpicture',
+  'disableremoteplayback',
   'formnovalidate',
   'inert',
   'ismap',

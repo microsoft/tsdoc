@@ -3,6 +3,7 @@
 
 import { TSDocConfiguration } from '../../configuration/TSDocConfiguration';
 import { DocHtmlAttribute } from '../../nodes/DocHtmlAttribute';
+import { DocHtmlStartTag } from '../../nodes/DocHtmlStartTag';
 import { TSDocParser } from '../TSDocParser';
 import { TestHelpers } from './TestHelpers';
 
@@ -22,6 +23,52 @@ test('reading a boolean attribute does not add an explicit value', () => {
   });
   expect(attribute.value).toBe('');
   expect(attribute.hasValue).toBe(false);
+});
+
+test('boolean HTML attributes followed by another attribute round-trip without extra spaces', () => {
+  const input: string = '/**\n * <input disabled type="text">\n */';
+  const parser: TSDocParser = new TSDocParser();
+
+  const firstPass: ReturnType<TSDocParser['parseString']> = parser.parseString(input);
+  expect(firstPass.log.messages).toHaveLength(0);
+  const firstEmit: string = firstPass.docComment.emitAsTsdoc();
+  expect(firstEmit).toContain('<input disabled type="text">');
+
+  const secondPass: ReturnType<TSDocParser['parseString']> = parser.parseString(firstEmit);
+  expect(secondPass.log.messages).toHaveLength(0);
+  expect(secondPass.docComment.emitAsTsdoc()).toContain('<input disabled type="text">');
+});
+
+test('constructed boolean HTML attributes preserve spacingAfterValue', () => {
+  const configuration: TSDocConfiguration = new TSDocConfiguration();
+  const startTag: DocHtmlStartTag = new DocHtmlStartTag({
+    configuration,
+    name: 'input',
+    htmlAttributes: [
+      new DocHtmlAttribute({
+        configuration,
+        name: 'disabled',
+        spacingAfterValue: ' '
+      }),
+      new DocHtmlAttribute({
+        configuration,
+        name: 'required'
+      })
+    ]
+  });
+
+  expect(startTag.emitAsHtml()).toBe('<input disabled required>');
+});
+
+test('boolean media HTML attributes parse without an equals sign', () => {
+  const parserContext: ReturnType<TSDocParser['parseString']> = new TSDocParser().parseString(
+    '/**\n * <video disablepictureinpicture disableremoteplayback>\n * </video>\n */'
+  );
+
+  expect(parserContext.log.messages).toHaveLength(0);
+  expect(parserContext.docComment.emitAsTsdoc()).toContain(
+    '<video disablepictureinpicture disableremoteplayback>'
+  );
 });
 
 test('01 HTML start tags: simple, positive', () => {

@@ -198,8 +198,8 @@ export class TSDocEmitter {
           this._writeContent('=');
           this._writeContent(docHtmlAttribute.spacingAfterEquals);
           this._writeContent(docHtmlAttribute.value);
-          this._writeContent(docHtmlAttribute.spacingAfterValue);
         }
+        this._writeContent(docHtmlAttribute.spacingAfterValue);
         break;
 
       case DocNodeKind.HtmlEndTag:
@@ -223,7 +223,12 @@ export class TSDocEmitter {
             this._writeContent(' ');
           }
           this._renderNode(attribute);
-          needsSpace = attribute.spacingAfterValue === undefined || attribute.spacingAfterValue.length === 0;
+          const hasTrailingSpace: boolean =
+            (attribute.spacingAfterValue !== undefined && attribute.spacingAfterValue.length > 0) ||
+            (!attribute.hasValue &&
+              attribute.spacingAfterName !== undefined &&
+              attribute.spacingAfterName.length > 0);
+          needsSpace = !hasTrailingSpace;
         }
         this._writeContent(docHtmlStartTag.selfClosingTag ? '/>' : '>');
         break;
