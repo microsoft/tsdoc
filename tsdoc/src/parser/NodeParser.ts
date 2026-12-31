@@ -537,6 +537,13 @@ export class NodeParser {
         case TokenKind.DollarSign:
           parameterName += tokenReader.readToken();
           break;
+        case TokenKind.Other:
+          if (StringChecks.isValidUnquotedIdentifierPart(tokenReader.peekToken().toString())) {
+            parameterName += tokenReader.readToken();
+          } else {
+            done = true;
+          }
+          break;
         default:
           done = true;
           break;
@@ -1439,13 +1446,23 @@ export class NodeParser {
 
     done = false;
     while (!done) {
-      switch (tokenReader.peekTokenKind()) {
+      const tokenKind: TokenKind = tokenReader.peekTokenKind();
+      switch (tokenKind) {
         case TokenKind.Period:
         case TokenKind.LeftParenthesis:
         case TokenKind.AsciiWord:
+        case TokenKind.DollarSign:
         case TokenKind.Colon:
         case TokenKind.LeftSquareBracket:
         case TokenKind.DoubleQuote:
+        case TokenKind.Other:
+          if (
+            tokenKind === TokenKind.Other &&
+            !StringChecks.isValidUnquotedIdentifierPart(tokenReader.peekToken().toString())
+          ) {
+            done = true;
+            break;
+          }
           const expectingDot: boolean = memberReferences.length > 0;
           const memberReference: DocMemberReference | undefined = this._parseMemberReference(
             tokenReader,
@@ -1739,6 +1756,13 @@ export class NodeParser {
           case TokenKind.AsciiWord:
           case TokenKind.DollarSign:
             tokenReader.readToken();
+            break;
+          case TokenKind.Other:
+            if (StringChecks.isValidUnquotedIdentifierPart(tokenReader.peekToken().toString())) {
+              tokenReader.readToken();
+            } else {
+              done = true;
+            }
             break;
           default:
             done = true;

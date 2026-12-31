@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "packageName": "@microsoft/tsdoc",
+      "comment": "Support ECMAScript Unicode identifiers in declaration references, `@param`/`@typeParam` blocks, and `DocMemberIdentifier.isValidIdentifier()` (GitHub #299)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@microsoft/tsdoc",
+  "email": "99612816+kami-io@users.noreply.github.com"
+}

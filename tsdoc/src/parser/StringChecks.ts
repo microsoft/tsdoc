@@ -19,14 +19,14 @@ export class StringChecks {
   // "A tag name consists of an ASCII letter followed by zero or more ASCII letters, digits, or hyphens (-)."
   private static readonly _htmlNameRegExp: RegExp = /^[a-z]+[a-z0-9\-]*$/i;
 
-  // Note: In addition to letters, numbers, underscores, and dollar signs, modern ECMAScript
-  // also allows Unicode categories such as letters, combining marks, digits, and connector punctuation.
-  // These are mostly supported in all environments except IE11, so if someone wants it, we would accept
-  // a PR to allow them (although the test surface might be somewhat large).
-  private static readonly _identifierBadCharRegExp: RegExp = /[^a-z0-9_$]/i;
+  // ECMAScript IdentifierPart allows Unicode ID_Continue characters, "$", ZWNJ (U+200C), and ZWJ (U+200D).
+  private static readonly _identifierBadCharRegExp: RegExp = /[^$\u200C\u200D\p{ID_Continue}]/u;
 
-  // Identifiers most not start with a number.
-  private static readonly _identifierNumberStartRegExp: RegExp = /^[0-9]/;
+  // Identifiers must not start with a decimal digit (ASCII 0-9 or Unicode Nd).
+  private static readonly _identifierNumberStartRegExp: RegExp = /^\p{Nd}/u;
+
+  // ECMAScript IdentifierStart allows Unicode ID_Start characters, "$", and "_".
+  private static readonly _identifierStartRegExp: RegExp = /^[$_\p{ID_Start}]/u;
 
   // For detailed notes about NPM package name syntax, see:
   // tslint:disable-next-line:max-line-length
@@ -168,6 +168,13 @@ export class StringChecks {
   }
 
   /**
+   * Returns true if every character in the non-empty string is a valid ECMAScript IdentifierPart.
+   */
+  public static isValidUnquotedIdentifierPart(text: string): boolean {
+    return text.length > 0 && !StringChecks._identifierBadCharRegExp.test(text);
+  }
+
+  /**
    * Tests whether the input string is a valid ECMAScript identifier.
    * A precise check is extremely complicated and highly dependent on the standard version
    * and how faithfully the interpreter implements it, so here we use a conservative heuristic.
@@ -183,6 +190,10 @@ export class StringChecks {
 
     if (StringChecks._identifierNumberStartRegExp.test(identifier)) {
       return 'The identifier must not start with a number';
+    }
+
+    if (!StringChecks._identifierStartRegExp.test(identifier)) {
+      return 'The identifier must start with a letter, "$", or "_"';
     }
 
     return undefined;
