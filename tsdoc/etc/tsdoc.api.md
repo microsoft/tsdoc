@@ -137,6 +137,7 @@ export class DocFencedCode extends DocNode {
 export class DocHtmlAttribute extends DocNode {
     // @internal
     constructor(parameters: IDocHtmlAttributeParameters | IDocHtmlAttributeParsedParameters);
+    get hasValue(): boolean;
     // @override (undocumented)
     get kind(): DocNodeKind | string;
     get name(): string;
@@ -672,13 +673,13 @@ export interface IDocHtmlAttributeParameters extends IDocNodeParameters {
     // (undocumented)
     spacingAfterValue?: string;
     // (undocumented)
-    value: string;
+    value?: string;
 }
 
 // @public
 export interface IDocHtmlAttributeParsedParameters extends IDocNodeParsedParameters {
     // (undocumented)
-    equalsExcerpt: TokenSequence;
+    equalsExcerpt?: TokenSequence;
     // (undocumented)
     nameExcerpt: TokenSequence;
     // (undocumented)
@@ -688,7 +689,7 @@ export interface IDocHtmlAttributeParsedParameters extends IDocNodeParsedParamet
     // (undocumented)
     spacingAfterValueExcerpt?: TokenSequence;
     // (undocumented)
-    valueExcerpt: TokenSequence;
+    valueExcerpt?: TokenSequence;
 }
 
 // @public

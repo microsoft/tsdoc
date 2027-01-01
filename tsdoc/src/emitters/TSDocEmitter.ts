@@ -194,9 +194,11 @@ export class TSDocEmitter {
         const docHtmlAttribute: DocHtmlAttribute = docNode as DocHtmlAttribute;
         this._writeContent(docHtmlAttribute.name);
         this._writeContent(docHtmlAttribute.spacingAfterName);
-        this._writeContent('=');
-        this._writeContent(docHtmlAttribute.spacingAfterEquals);
-        this._writeContent(docHtmlAttribute.value);
+        if (docHtmlAttribute.hasValue) {
+          this._writeContent('=');
+          this._writeContent(docHtmlAttribute.spacingAfterEquals);
+          this._writeContent(docHtmlAttribute.value);
+        }
         this._writeContent(docHtmlAttribute.spacingAfterValue);
         break;
 
@@ -221,7 +223,12 @@ export class TSDocEmitter {
             this._writeContent(' ');
           }
           this._renderNode(attribute);
-          needsSpace = attribute.spacingAfterValue === undefined || attribute.spacingAfterValue.length === 0;
+          const hasTrailingSpace: boolean =
+            (attribute.spacingAfterValue !== undefined && attribute.spacingAfterValue.length > 0) ||
+            (!attribute.hasValue &&
+              attribute.spacingAfterName !== undefined &&
+              attribute.spacingAfterName.length > 0);
+          needsSpace = !hasTrailingSpace;
         }
         this._writeContent(docHtmlStartTag.selfClosingTag ? '/>' : '>');
         break;

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@microsoft/tsdoc",
+      "comment": "Add support for boolean HTML attributes without values (adding `DocHtmlAttribute.hasValue` and making `value`, `equalsExcerpt`, and `valueExcerpt` optional), and preserve spacing and emission fidelity for boolean attributes in `NodeParser` and `TSDocEmitter`.",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@microsoft/tsdoc"
+}
