@@ -230,9 +230,9 @@ Object {
     "letter: [b]A space: [b]  end of line: [b]",
   ],
   "logMessages": Array [
-    "(2,12): A backslash can only be used to escape a punctuation character",
-    "(2,22): A backslash can only be used to escape a punctuation character",
-    "(2,38): A backslash can only be used to escape a punctuation character",
+    "(2,12): A backslash can only be used to escape a punctuation character. Use two backslashes for a literal backslash.",
+    "(2,22): A backslash can only be used to escape a punctuation character. Use two backslashes for a literal backslash.",
+    "(2,38): A backslash can only be used to escape a punctuation character. Use two backslashes for a literal backslash.",
   ],
   "nodes": Object {
     "kind": "Comment",
@@ -255,7 +255,7 @@ Object {
               Object {
                 "errorLocation": "[b]",
                 "errorLocationPrecedingToken": " ",
-                "errorMessage": "A backslash can only be used to escape a punctuation character",
+                "errorMessage": "A backslash can only be used to escape a punctuation character. Use two backslashes for a literal backslash.",
                 "kind": "ErrorText",
                 "nodes": Array [
                   Object {
@@ -276,7 +276,7 @@ Object {
               Object {
                 "errorLocation": "[b]",
                 "errorLocationPrecedingToken": " ",
-                "errorMessage": "A backslash can only be used to escape a punctuation character",
+                "errorMessage": "A backslash can only be used to escape a punctuation character. Use two backslashes for a literal backslash.",
                 "kind": "ErrorText",
                 "nodes": Array [
                   Object {
@@ -297,7 +297,7 @@ Object {
               Object {
                 "errorLocation": "[b]",
                 "errorLocationPrecedingToken": " ",
-                "errorMessage": "A backslash can only be used to escape a punctuation character",
+                "errorMessage": "A backslash can only be used to escape a punctuation character. Use two backslashes for a literal backslash.",
                 "kind": "ErrorText",
                 "nodes": Array [
                   Object {
