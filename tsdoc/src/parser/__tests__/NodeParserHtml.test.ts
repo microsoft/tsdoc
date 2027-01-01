@@ -71,6 +71,17 @@ test('boolean media HTML attributes parse without an equals sign', () => {
   );
 });
 
+test('credentialless and hidden HTML attributes parse without an equals sign', () => {
+  const parserContext: ReturnType<TSDocParser['parseString']> = new TSDocParser().parseString(
+    '/**\n * <iframe credentialless></iframe> <div hidden></div>\n */'
+  );
+
+  expect(parserContext.log.messages).toHaveLength(0);
+  const emitted: string = parserContext.docComment.emitAsTsdoc();
+  expect(emitted).toContain('<iframe credentialless>');
+  expect(emitted).toContain('<div hidden>');
+});
+
 test('01 HTML start tags: simple, positive', () => {
   TestHelpers.parseAndMatchNodeParserSnapshot(
     [
