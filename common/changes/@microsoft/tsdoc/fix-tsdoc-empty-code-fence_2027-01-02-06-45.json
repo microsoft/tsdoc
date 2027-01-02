@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "Fix parsing of an empty fenced code block whose closing delimiter immediately follows the opening delimiter.",
+      "type": "patch",
+      "packageName": "@microsoft/tsdoc"
+    }
+  ],
+  "packageName": "@microsoft/tsdoc",
+  "email": "136257088+MFA-G@users.noreply.github.com"
+}
