@@ -1,6 +1,8 @@
 // Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license.
 // See LICENSE in the project root for license information.
 
+import { type DocFencedCode, DocNodeKind } from '../../nodes';
+import { TSDocParser } from '../TSDocParser';
 import { TestHelpers } from './TestHelpers';
 
 test('00 Code span basic, positive', () => {
@@ -64,4 +66,35 @@ test('04 Code fence, negative', () => {
       ' */'
     ].join('\n')
   );
+});
+
+test('05 Code fence with empty content', () => {
+  const parser: TSDocParser = new TSDocParser();
+  const parserContext = parser.parseString(
+    [
+      '/**',
+      ' * Summary.',
+      ' *',
+      ' * ```',
+      ' * ```',
+      ' *',
+      ' * @param x - a number',
+      ' *',
+      ' * @example',
+      ' * ```ts',
+      ' * f(1)',
+      ' * ```',
+      ' */'
+    ].join('\n')
+  );
+
+  expect(parserContext.log.messages).toHaveLength(0);
+  expect(parserContext.docComment.params.blocks).toHaveLength(1);
+  expect(parserContext.docComment.customBlocks).toHaveLength(1);
+
+  const codeFence: DocFencedCode | undefined = parserContext.docComment.summarySection.nodes.filter(
+    (node) => node.kind === DocNodeKind.FencedCode
+  )[0] as DocFencedCode | undefined;
+  expect(codeFence).toBeDefined();
+  expect(codeFence?.code).toEqual('');
 });

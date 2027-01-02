@@ -2258,8 +2258,38 @@ export class NodeParser {
     // Read the code content until we see the closing ``` delimiter
     let codeEndMarker: number = -1;
     let closingFenceStartMarker: number = -1;
-    done = false;
-    let tokenBeforeDelimiter: Token;
+    let indentationBeforeDelimiter: Token | undefined;
+
+    // The closing fence can appear at the start of any code line, including the first
+    // line immediately after the opening fence (i.e. an empty code block).
+    const tryReadClosingFence = (): boolean => {
+      codeEndMarker = tokenReader.createMarker();
+      indentationBeforeDelimiter = undefined;
+
+      while (tokenReader.peekTokenKind() === TokenKind.Spacing) {
+        indentationBeforeDelimiter = tokenReader.readToken();
+      }
+
+      if (tokenReader.peekTokenKind() !== TokenKind.Backtick) {
+        return false;
+      }
+      closingFenceStartMarker = tokenReader.createMarker();
+      tokenReader.readToken(); // first backtick
+
+      if (tokenReader.peekTokenKind() !== TokenKind.Backtick) {
+        return false;
+      }
+      tokenReader.readToken(); // second backtick
+
+      if (tokenReader.peekTokenKind() !== TokenKind.Backtick) {
+        return false;
+      }
+      tokenReader.readToken(); // third backtick
+
+      return true;
+    };
+
+    done = tryReadClosingFence();
     while (!done) {
       switch (tokenReader.peekTokenKind()) {
         case TokenKind.EndOfInput:
@@ -2276,30 +2306,8 @@ export class NodeParser {
             failure2
           );
         case TokenKind.Newline:
-          tokenBeforeDelimiter = tokenReader.readToken();
-          codeEndMarker = tokenReader.createMarker();
-
-          while (tokenReader.peekTokenKind() === TokenKind.Spacing) {
-            tokenBeforeDelimiter = tokenReader.readToken();
-          }
-
-          if (tokenReader.peekTokenKind() !== TokenKind.Backtick) {
-            break;
-          }
-          closingFenceStartMarker = tokenReader.createMarker();
-          tokenReader.readToken(); // first backtick
-
-          if (tokenReader.peekTokenKind() !== TokenKind.Backtick) {
-            break;
-          }
-          tokenReader.readToken(); // second backtick
-
-          if (tokenReader.peekTokenKind() !== TokenKind.Backtick) {
-            break;
-          }
-          tokenReader.readToken(); // third backtick
-
-          done = true;
+          tokenReader.readToken();
+          done = tryReadClosingFence();
           break;
         default:
           tokenReader.readToken();
@@ -2307,11 +2315,11 @@ export class NodeParser {
       }
     }
 
-    if (tokenBeforeDelimiter!.kind !== TokenKind.Newline) {
+    if (indentationBeforeDelimiter !== undefined) {
       this._parserContext.log.addMessageForTextRange(
         TSDocMessageId.CodeFenceClosingIndent,
         'The closing delimiter for a code fence must not be indented',
-        tokenBeforeDelimiter!.range
+        indentationBeforeDelimiter.range
       );
     }
 
